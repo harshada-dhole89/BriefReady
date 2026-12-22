@@ -53,20 +53,28 @@ export class ResultsComponent implements OnInit, OnDestroy {
     this.flushSave();
   }
 
-  ngOnInit(): void {
-    const result = this.result();
-    this.currentSavedId = this.savedId();
-    this.questions.set(result.questions.map((question) => ({ ...question })));
-    this.brief.set(
-      Array.isArray(result.brief) ? result.brief.map((field) => ({ ...field })) : [],
-    );    this.checklist.set(
-      result.checklist.map((text, id) => ({
-        id,
-        text,
-        checked: result.checklistChecked?.[id] ?? false,
-      })),
-    );
-  }
+ngOnInit(): void {
+  const result = this.result();
+  this.currentSavedId = this.savedId();
+
+  this.questions.set(
+    result.questions.map((question) => ({ ...question })),
+  );
+
+  this.brief.set(
+    Array.isArray(result.brief)
+      ? result.brief.map((field) => ({ ...field }))
+      : [],
+  );
+
+  this.checklist.set(
+    result.checklist.map((text, id) => ({
+      id,
+      text,
+      checked: result.checklistChecked?.[id] ?? false,
+    })),
+  );
+}
 
   updateQuestions(questions: Question[]): void {
     this.questions.set(questions);

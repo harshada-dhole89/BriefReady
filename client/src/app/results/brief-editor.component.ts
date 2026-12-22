@@ -1,3 +1,4 @@
+
 import { Component, input, output } from '@angular/core';
 import { Brief, BriefField } from '../models';
 
@@ -5,55 +6,89 @@ import { Brief, BriefField } from '../models';
   selector: 'app-brief-editor',
   standalone: true,
   template: `
-    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-      <div class="mb-5">
-        <h2 class="text-lg font-bold text-slate-900">Draft brief</h2>
-        <p class="mt-1 text-sm text-slate-500">
-          Suggested by AI. Edit any field, then tick it once you have confirmed it with the client.
+    <section
+      class="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-6 shadow-[var(--shadow)] sm:p-8"
+    >
+      <!-- HEADER -->
+      <div class="mb-7">
+        <div class="flex items-center gap-3">
+          <span
+            class="flex size-12 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-2xl"
+            aria-hidden="true"
+          >
+            📝
+          </span>
+
+          <div>
+            <h2
+              class="text-[34px] font-bold leading-tight text-[var(--text-primary)]"
+            >
+              Draft brief
+            </h2>
+
+            <p class="mt-3 text-xl leading-8 text-[var(--text-secondary)]">
+              Review and refine your project requirements.
+            </p>
+          </div>
+        </div>
+
+        <p class="mt-5 text-2xl leading-9 text-[var(--text-secondary)]">
+          Suggested by AI. Edit any field, then tick it once you have confirmed
+          it with the client.
         </p>
       </div>
 
-      <div class="grid gap-4 sm:grid-cols-2">
+      <!-- BRIEF FIELDS -->
+      <div class="grid gap-6 sm:grid-cols-2">
         @for (field of brief(); track field.key) {
-          <div class="block">
-            <div class="mb-1.5 flex items-center justify-between gap-2">
+          <div
+            class="rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] p-5 transition hover:border-[var(--primary)] sm:p-6"
+          >
+            <!-- FIELD LABEL AND AI STATUS -->
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
               <label
-                class="text-xs font-semibold uppercase tracking-wide text-slate-500"
+                class="text-xl font-bold text-[var(--text-primary)]"
                 [attr.for]="'brief-' + field.key"
               >
                 {{ field.label }}
               </label>
+
               <span
-                class="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase"
+                class="rounded-full px-4 py-2 text-base font-bold uppercase tracking-wide"
                 [class.bg-emerald-100]="field.aiStatus === 'confirmed'"
                 [class.text-emerald-800]="field.aiStatus === 'confirmed'"
                 [class.bg-amber-100]="field.aiStatus === 'unclear'"
                 [class.text-amber-800]="field.aiStatus === 'unclear'"
-                [class.bg-slate-100]="field.aiStatus === 'missing'"
-                [class.text-slate-600]="field.aiStatus === 'missing'"
+                [class.bg-[var(--bg-card)]]="field.aiStatus === 'missing'"
+                [class.text-[var(--text-secondary)]]="field.aiStatus === 'missing'"
               >
                 AI: {{ field.aiStatus }}
               </span>
             </div>
 
+            <!-- EDITABLE INPUT -->
             <input
               type="text"
               [id]="'brief-' + field.key"
               [value]="field.value"
               (input)="editValue(field.key, $event)"
               placeholder="To be confirmed"
-              class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
+              class="w-full rounded-xl border border-[var(--border)] bg-[var(--input-bg)] px-5 py-4 !text-[26px] !leading-[40px] text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-muted)] focus:border-[var(--primary)] focus:ring-4 focus:ring-[var(--primary-soft)]"
             />
 
-            <label class="mt-2 flex items-center gap-2 text-sm text-slate-600">
+            <!-- CONFIRMATION CHECKBOX -->
+            <label
+              class="mt-5 flex cursor-pointer items-center gap-3 text-xl font-semibold text-[var(--text-secondary)]"
+            >
               <input
                 type="checkbox"
                 [checked]="field.confirmed"
                 [disabled]="!field.value.trim()"
                 (change)="toggleConfirmed(field.key, $event)"
-                class="size-4 rounded border-slate-300"
+                class="size-6 cursor-pointer accent-[var(--primary)] disabled:cursor-not-allowed"
               />
-              Mark as confirmed
+
+              <span>Mark as confirmed</span>
             </label>
           </div>
         }
@@ -75,7 +110,6 @@ export class BriefEditorComponent {
     this.update(key, (field) => ({
       ...field,
       value,
-      // clearing the value also clears the user's confirmation
       confirmed: value.trim() ? field.confirmed : false,
     }));
   }
@@ -91,6 +125,8 @@ export class BriefEditorComponent {
   }
 
   private update(key: string, change: (field: BriefField) => BriefField): void {
-    this.briefChange.emit(this.brief().map((f) => (f.key === key ? change(f) : f)));
+    this.briefChange.emit(
+      this.brief().map((f) => (f.key === key ? change(f) : f)),
+    );
   }
 }

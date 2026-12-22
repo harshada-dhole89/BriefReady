@@ -1,3 +1,4 @@
+
 import { Component, input, output } from '@angular/core';
 
 export interface ChecklistEntry {
@@ -10,45 +11,76 @@ export interface ChecklistEntry {
   selector: 'app-checklist-editor',
   standalone: true,
   template: `
-    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-      <div class="mb-4 flex items-start justify-between gap-3">
+    <section
+      class="rounded-2xl border border-[var(--border)] bg-[var(--bg-card)] p-6 shadow-[var(--shadow)] sm:p-8"
+    >
+      <!-- HEADER -->
+      <div class="mb-7 flex flex-wrap items-start justify-between gap-5">
         <div>
-          <h2 class="text-lg font-bold text-slate-900">Checklist</h2>
-          <p class="mt-1 text-sm text-slate-500">Add, rename, complete, or remove items.</p>
+          <div class="flex items-center gap-3">
+            <span
+              class="flex size-12 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-2xl"
+              aria-hidden="true"
+            >
+              ✓
+            </span>
+
+            <h2
+              class="text-[34px] font-bold leading-tight text-[var(--text-primary)]"
+            >
+              Checklist
+            </h2>
+          </div>
+
+          <p class="mt-3 text-xl leading-8 text-[var(--text-secondary)]">
+            Add, rename, complete, or remove items.
+          </p>
         </div>
+
+        <!-- ADD ITEM BUTTON -->
         <button
           type="button"
-          class="shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+          class="shrink-0 rounded-xl bg-[var(--primary)] px-6 py-4 text-xl font-bold text-white shadow-sm transition hover:bg-[var(--primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
           (click)="addItem()"
         >
+          <span aria-hidden="true">+</span>
           Add item
         </button>
       </div>
 
+      <!-- CHECKLIST ITEMS -->
       @if (items().length) {
-        <ul class="space-y-2">
+        <ul class="space-y-4">
           @for (item of items(); track item.id; let index = $index) {
-            <li class="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2">
+            <li
+              class="flex items-center gap-4 rounded-xl border border-[var(--border)] bg-[var(--bg-secondary)] px-5 py-4 transition hover:border-[var(--primary)] sm:px-6"
+            >
+              <!-- COMPLETION CHECKBOX -->
               <input
                 type="checkbox"
                 [checked]="item.checked"
                 [attr.aria-label]="'Mark checklist item ' + (index + 1) + ' complete'"
-                class="size-4 shrink-0 accent-indigo-600"
+                class="size-7 shrink-0 cursor-pointer accent-[var(--primary)]"
                 (change)="toggleItem(item.id, $event)"
               />
+
+              <!-- EDITABLE ITEM TEXT -->
               <input
                 type="text"
                 [value]="item.text"
                 [attr.aria-label]="'Checklist item ' + (index + 1)"
-                [class.text-slate-400]="item.checked"
+                [class.text-[var(--text-muted)]]="item.checked"
                 [class.line-through]="item.checked"
-                class="min-w-0 flex-1 border-0 bg-transparent py-1 text-sm text-slate-800 outline-none focus:ring-0"
+                class="min-w-0 flex-1 border-0 bg-transparent py-3 !text-[26px] !leading-[40px] font-medium text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:ring-0"
+                placeholder="Enter checklist item..."
                 (input)="renameItem(item.id, $event)"
               />
+
+              <!-- REMOVE BUTTON -->
               <button
                 type="button"
                 [attr.aria-label]="'Remove checklist item ' + (index + 1)"
-                class="flex size-8 shrink-0 items-center justify-center rounded-md text-lg text-slate-400 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                class="flex size-12 shrink-0 items-center justify-center rounded-lg text-3xl font-semibold text-[var(--text-muted)] transition hover:bg-rose-100 hover:text-rose-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
                 (click)="removeItem(item.id)"
               >
                 <span aria-hidden="true">×</span>
@@ -57,9 +89,20 @@ export interface ChecklistEntry {
           }
         </ul>
       } @else {
-        <p class="rounded-lg bg-slate-50 px-4 py-3 text-sm text-slate-500">
-          Your checklist is empty. Add an item to get started.
-        </p>
+        <!-- EMPTY STATE -->
+        <div
+          class="rounded-xl border border-dashed border-[var(--border)] bg-[var(--bg-secondary)] px-5 py-12 text-center"
+        >
+          <div class="mb-4 text-5xl" aria-hidden="true">📋</div>
+
+          <p class="text-2xl font-bold text-[var(--text-primary)]">
+            Your checklist is empty
+          </p>
+
+          <p class="mt-3 text-xl leading-8 text-[var(--text-secondary)]">
+            Add an item to get started with your project tasks.
+          </p>
+        </div>
       }
     </section>
   `,
@@ -70,7 +113,9 @@ export class ChecklistEditorComponent {
 
   addItem(): void {
     const items = this.items();
-    const id = items.reduce((largest, item) => Math.max(largest, item.id), 0) + 1;
+    const id =
+      items.reduce((largest, item) => Math.max(largest, item.id), 0) + 1;
+
     this.itemsChange.emit([...items, { id, text: '', checked: false }]);
   }
 
@@ -81,7 +126,9 @@ export class ChecklistEditorComponent {
     }
 
     this.itemsChange.emit(
-      this.items().map((item) => (item.id === id ? { ...item, checked: target.checked } : item)),
+      this.items().map((item) =>
+        item.id === id ? { ...item, checked: target.checked } : item,
+      ),
     );
   }
 
@@ -92,7 +139,9 @@ export class ChecklistEditorComponent {
     }
 
     this.itemsChange.emit(
-      this.items().map((item) => (item.id === id ? { ...item, text: target.value } : item)),
+      this.items().map((item) =>
+        item.id === id ? { ...item, text: target.value } : item,
+      ),
     );
   }
 

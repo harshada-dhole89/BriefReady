@@ -1,3 +1,4 @@
+
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { AnalyseService } from './analyse.service';
@@ -7,6 +8,8 @@ import { SavedBrief, StorageService } from './storage.service';
 
 const MAX_LENGTH = 4000;
 const EXAMPLE_REQUEST = 'Build a modern website quickly.';
+
+type Theme = 'light' | 'dark';
 
 @Component({
   selector: 'app-root',
@@ -29,7 +32,13 @@ export class App implements OnInit {
   readonly savedBriefId = signal<string | null>(null);
   readonly storageWarning = signal<string | null>(null);
 
+  // Theme state
+  readonly theme = signal<Theme>('light');
+
+  readonly isDarkMode = computed(() => this.theme() === 'dark');
+
   readonly isOverLimit = computed(() => this.requestText().length > MAX_LENGTH);
+
   readonly validationMessage = computed(() => {
     if (!this.hasEditedInput()) {
       return null;
@@ -42,12 +51,41 @@ export class App implements OnInit {
     }
     return null;
   });
+
   readonly canAnalyse = computed(
     () => this.requestText().trim().length > 0 && !this.isOverLimit() && !this.isLoading(),
   );
 
   ngOnInit(): void {
+    this.initializeTheme();
     this.refreshSavedBriefs();
+  }
+
+  // Initialize saved theme or use system preference
+  private initializeTheme(): void {
+    const savedTheme = localStorage.getItem('briefready-theme');
+
+    if (savedTheme === 'light' || savedTheme === 'dark') {
+      this.applyTheme(savedTheme);
+      return;
+    }
+
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    this.applyTheme(prefersDark ? 'dark' : 'light');
+  }
+
+  // Apply theme throughout the application
+  private applyTheme(theme: Theme): void {
+    this.theme.set(theme);
+
+    document.documentElement.setAttribute('data-theme', theme);
+
+    localStorage.setItem('briefready-theme', theme);
+  }
+
+  // Switch between light and dark themes
+  toggleTheme(): void {
+    this.applyTheme(this.isDarkMode() ? 'light' : 'dark');
   }
 
   onTextInput(event: Event): void {

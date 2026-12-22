@@ -1,3 +1,4 @@
+
 import { Component, computed, input } from '@angular/core';
 import { Item } from '../models';
 
@@ -71,8 +72,26 @@ function findRanges(originalText: string, items: Item[]): HighlightRange[] {
 @Component({
   selector: 'app-highlighted-text',
   standalone: true,
-  host: { class: 'block whitespace-pre-wrap break-words' },
-  template: `@for (segment of segments(); track $index) {@if (segment.label === 'confirmed') {<mark class="rounded-sm bg-emerald-200 px-0.5 text-emerald-950" [attr.title]="segment.title">{{ segment.text }}</mark>}@else if (segment.label === 'unclear') {<mark class="rounded-sm bg-amber-200 px-0.5 text-amber-950" [attr.title]="segment.title">{{ segment.text }}</mark>}@else {<ng-container>{{ segment.text }}</ng-container>}}`,
+  host: {
+    class: 'block whitespace-pre-wrap break-words text-lg leading-9 text-[var(--text-primary)]',
+  },
+  template: `
+    @for (segment of segments(); track $index) {
+      @if (segment.label === 'confirmed') {
+        <mark
+          class="rounded-md bg-emerald-200 px-1 py-0.5 font-semibold text-emerald-950"
+          [attr.title]="segment.title"
+        >{{ segment.text }}</mark>
+      } @else if (segment.label === 'unclear') {
+        <mark
+          class="rounded-md bg-amber-200 px-1 py-0.5 font-semibold text-amber-950"
+          [attr.title]="segment.title"
+        >{{ segment.text }}</mark>
+      } @else {
+        <ng-container>{{ segment.text }}</ng-container>
+      }
+    }
+  `,
 })
 export class HighlightedTextComponent {
   readonly originalText = input.required<string>();
@@ -88,11 +107,13 @@ export class HighlightedTextComponent {
       if (cursor < range.start) {
         segments.push({ text: originalText.slice(cursor, range.start) });
       }
+
       segments.push({
         text: originalText.slice(range.start, range.end),
         label: range.label,
         title: `${range.label === 'confirmed' ? 'Confirmed' : 'Unclear'}: ${range.category}`,
       });
+
       cursor = range.end;
     }
 
