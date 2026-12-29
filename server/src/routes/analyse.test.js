@@ -1,4 +1,4 @@
-jest.mock("../services/gemini", () => ({
+﻿jest.mock("../services/gemini", () => ({
   analyseWithGemini: jest.fn(),
 }));
 jest.mock("dotenv", () => ({
@@ -33,9 +33,9 @@ describe("POST /api/analyse", () => {
 
     expect(response.status).toBe(200);
     expect(response.body.items[0].label).toBe("confirmed");
-    expect(response.body.brief.project).toBe("A website");
+    expect(response.body.brief.find((field) => field.key === "project")).toMatchObject({ value: "website", aiStatus: "confirmed" });
     expect(response.body.checklist).toEqual(["A website"]);
-    expect(response.body.questions).toEqual([{ priority: 1, text: "Which pages?" }]);
+    expect(response.body.questions).toEqual([{ priority: 1, category: null, level: "nice", text: "Which pages?" }]);
     expect(response.body.meta).toEqual({ usedAI: true, warnings: [] });
   });
 
@@ -58,7 +58,7 @@ describe("POST /api/analyse", () => {
 
     expect(response.status).toBe(200);
     expect(response.body.items[0]).toMatchObject({ label: "missing", quote: null });
-    expect(response.body.brief.project).toBe("To be confirmed");
+    expect(response.body.brief.find((field) => field.key === "project")).toMatchObject({ value: "", aiStatus: "missing" });
     expect(response.body.checklist).toEqual([]);
     expect(response.body.meta).toMatchObject({ usedAI: true });
     expect(response.body.meta.warnings[0]).toContain("1 item downgraded");
@@ -103,7 +103,7 @@ describe("POST /api/analyse", () => {
     expect(analyseWithGemini).toHaveBeenCalledWith(text);
     expect(response.status).toBe(200);
     expect(response.body.items[0]).toMatchObject({ label: "missing", quote: null });
-    expect(response.body.brief.project).toBe("To be confirmed");
+    expect(response.body.brief.find((field) => field.key === "project")).toMatchObject({ value: "", aiStatus: "missing" });
   });
 
   test("keeps input validation errors at 400", async () => {
@@ -116,3 +116,4 @@ describe("POST /api/analyse", () => {
     expect(analyseWithGemini).not.toHaveBeenCalled();
   });
 });
+

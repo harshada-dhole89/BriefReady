@@ -1,4 +1,4 @@
-const { applyValidation } = require("./validator");
+﻿const { applyValidation } = require("./validator");
 
 describe("applyValidation", () => {
   test.each([
@@ -104,10 +104,11 @@ describe("applyValidation", () => {
     const result = applyValidation(input, "Build a website.");
 
     expect(result.questions).toEqual([
-      { priority: 1, text: "Which pages?" },
-      { priority: 2, text: "When is it due?" },
+      { priority: 1, category: null, level: "nice", text: "Which pages?" },
+      { priority: 2, category: null, level: "nice", text: "When is it due?" },
     ]);
     expect(input.items).toEqual(originalItems);
     expect(input.questions).toEqual(originalQuestions);
   });
 });
+

@@ -70,6 +70,18 @@ import { Question } from '../models';
                 {{ $index + 1 }}
               </span>
 
+              <!-- MUST / NICE BADGE (new) -->
+              @if (question.level === 'must') {
+                <span class="mt-3 shrink-0 rounded-full bg-rose-100 px-4 py-2 text-lg font-bold text-rose-800">
+                  Must ask
+                </span>
+              } @else if (question.level === 'nice') {
+                <span class="mt-3 shrink-0 rounded-full bg-sky-100 px-4 py-2 text-lg font-bold text-sky-800">
+                  Nice to ask
+                </span>
+              }
+
+
               <label
                 class="sr-only"
                 [for]="'question-' + $index"

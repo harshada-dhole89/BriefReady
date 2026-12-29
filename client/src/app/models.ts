@@ -15,10 +15,13 @@ export interface Item {
   category: ItemCategory;
   text: string;
   quote: string | null;
+  suggestion?: string | null;
 }
 
 export interface Question {
   priority: number;
+  category?: string;
+  level?: 'must' | 'nice';
   text: string;
 }
 

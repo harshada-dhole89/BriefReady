@@ -103,6 +103,36 @@ ngOnInit(): void {
     await this.copy(text, 'questions');
   }
 
+  // ===== NEW: client message =====
+  // Builds the message from the "must ask" questions (or all, if none are marked must)
+  clientMessage(): string {
+    const all = this.questions();
+    const must = all.filter((q) => q.level === 'must');
+    const list = (must.length ? must : all).map((q, i) => `${i + 1}. ${q.text.trim()}`);
+    return (
+      `Hi, thanks for your request. Before I start, could you confirm a few details?\n\n` +
+      `${list.join('\n')}\n\n` +
+      `Once I have these, I can send you a clear plan.`
+    );
+  }
+
+  sendWhatsApp(): void {
+    if (!this.questions().length) return;
+    window.open(
+      'https://wa.me/?text=' + encodeURIComponent(this.clientMessage()),
+      '_blank',
+      'noopener',
+    );
+  }
+
+  sendEmail(): void {
+    if (!this.questions().length) return;
+    const subject = encodeURIComponent('A few questions about your project');
+    window.location.href =
+      `mailto:?subject=${subject}&body=${encodeURIComponent(this.clientMessage())}`;
+  }
+  // ===== END NEW =====
+
   async copyBrief(): Promise<void> {
     const text = this.brief()
       .map((f) => {
@@ -153,6 +183,34 @@ ngOnInit(): void {
         window.setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
       }
     }
+  }
+
+    countOf(label: string): number {
+    return this.result().items.filter((item) => item.label === label).length;
+  }
+
+    // ===== NEW: completeness score =====
+  confirmedCount(): number {
+    return this.brief().filter((f) => f.confirmed).length;
+  }
+
+  totalFields(): number {
+    return this.brief().length;
+  }
+
+  scorePercent(): number {
+    const total = this.totalFields();
+    return total ? Math.round((this.confirmedCount() / total) * 100) : 0;
+  }
+  // ===== END NEW =====
+
+  printText(): string {
+    const list = this.questions().map((q, i) => `${i + 1}. ${q.text.trim()}`);
+    return ['Questions for the client', '', ...(list.length ? list : ['None'])].join('\n');
+  }
+
+  saveAsPdf(): void {
+    window.print();
   }
 
   private scheduleSave(): void {
@@ -211,11 +269,18 @@ ngOnInit(): void {
     const checklist = result.checklist.map(
       (item, index) => `- [${result.checklistChecked?.[index] ? 'x' : ' '}] ${item}`,
     );
+    
+        const unclear = result.items
+      .filter((item) => item.label === 'unclear')
+      .map((item) => `- **${item.category}:** "${item.quote}"${item.suggestion ? ` - ${item.suggestion}` : ''}`);
 
     return [
       '# BriefReady draft brief',
       '',
       ...fields.map(([label, value]) => `- **${label}:** ${value}`),
+      '',
+            '## Unclear points',
+      ...(unclear.length ? unclear : ['None']),
       '',
       '## Questions',
       ...(questions.length ? questions : ['None']),

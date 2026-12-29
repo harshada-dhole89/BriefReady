@@ -292,29 +292,11 @@ select {
 }
 
 #client-request {
-  font-size: 22px !important;
+  font-size: 24px !important;
 }
-/* Compact desktop layout */
-@media (min-width: 1024px) {
-  .br-page {
-    font-size: 14px;
-  }
-}
-
-/* Preserve comfortable mobile sizing */
-@media (max-width: 640px) {
-  body {
-    min-width: 320px;
-  }
-
-  #client-request {
-    font-size: 17px !important;
-  }
-}
-
-/* Proportional desktop interface scaling */
-@media (min-width: 1024px) {
-  body {
-    zoom: 0.5;
-  }
+.br-print { display: none; }
+@media print {
+  body:has(.br-print) *:not(:has(.br-print)):not(.br-print) { display: none !important; }
+  .br-print { display: block; white-space: pre-wrap; color: #000; }
+  html, body, body * { background: #fff !important; }
 }

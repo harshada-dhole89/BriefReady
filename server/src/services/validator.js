@@ -12,6 +12,26 @@ function normalizeText(text) {
   return text.toLowerCase().replace(/\s+/g, " ").trim();
 }
 
+const words = (text) => normalizeText(text).match(/[a-z0-9]+/g) || [];
+const NEGATIONS = ["no", "not", "without", "never"];
+
+// Closest real sentence for a reworded quote: at least 3 words and 75% must match.
+function closestSentence(quote, originalText) {
+  const wanted = [...new Set(words(quote))];
+  if (wanted.length < 3) return null;
+  let best = null;
+  let bestScore = 0.75;
+  for (const sentence of originalText.split(/(?<=[.!?])\s+|\n+/)) {
+    const found = new Set(words(sentence));
+    const sameNegation = NEGATIONS.every((n) => found.has(n) === wanted.includes(n));
+    const score = wanted.filter((w) => found.has(w)).length / wanted.length;
+    if (sameNegation && score >= bestScore) {
+      best = sentence.trim();
+      bestScore = score;
+    }
+  }
+  return best;
+}
 // Lower number = more important. weight <= 2 means "must" ask.
 const questionWeight = {
   deadline: 1,
@@ -69,6 +89,11 @@ function applyValidation(result, originalText) {
       normalizedOriginal.includes(normalizeText(item.quote));
 
     if (needsQuote && !validQuote) {
+      const sentence = closestSentence(item.quote || "", originalText);
+      if (sentence) {
+        const unclear = { ...item, label: "unclear", quote: sentence };
+        return { ...unclear, suggestion: "Reworded match. Please confirm with the client." };
+      }
       downgradedCount += 1;
       return { ...item, label: "missing", quote: null };
     }
