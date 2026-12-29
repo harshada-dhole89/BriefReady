@@ -1,37 +1,157 @@
 # BriefReady
 
-BriefReady helps turn a vague client request into a clearer project starting point. Paste up to 4,000 characters and the app identifies confirmed, unclear, and missing details, with source quotes, client questions, a draft brief, and a checklist. The draft brief and checklist use confirmed details only.
+### Turn vague project requests into clear, actionable briefs.
 
-The client is an Angular standalone app styled with Tailwind CSS. The server is a Node.js/Express API that validates analysis results and can use Gemini or rule-based analysis. There is no database.
+**BriefReady** is an AI-powered project brief review platform that helps freelancers, developers and small teams understand client requirements before starting a project.
 
-## Architecture
+It analyzes a client's request and separates confirmed requirements from unclear statements and missing information. It also generates client clarification questions, an editable project brief and a deliverables checklist.
+
+---
+
+## 🚀 Live Demo
+
+**[OPEN BRIEFREADY – LIVE APPLICATION](https://briefready-deploy.pages.dev/)**
+
+Try the deployed application directly. No local installation is required to explore the project.
+
+| Resource | Link |
+|---|---|
+| 🌐 Live Application | [Open BriefReady](https://briefready-deploy.pages.dev/) |
+| 💻 GitHub Repository | [View Source Code](https://github.com/kadambarininawe/BriefReady-deploy) |
+| ⚙️ Backend Health Check | [Check API Status](https://briefready-backend-my.onrender.com/health) |
+
+---
+
+## 🎯 Problem Statement
+
+Client requests often arrive through emails or messages with vague descriptions such as:
+
+> "Build a modern website quickly."
+
+Such requests may leave important details unanswered:
+- Which pages and features are required?
+- Who will provide the content?
+- What is the expected deadline?
+- What does completion actually mean?
+
+Starting development without clarifying these details can lead to misunderstandings, scope changes and wasted effort.
+
+**BriefReady addresses this problem by turning an incomplete project request into a structured starting point without inventing missing requirements.**
+
+## ✨ Key Features
+
+- **Request Analysis:** Paste a project request of up to 4,000 characters.
+- **Requirement Classification:** Identify confirmed, unclear and missing details.
+- **Source Evidence:** Display relevant quotes from the original request.
+- **Client Clarification Questions:** Generate questions to resolve uncertainties.
+- **Editable Project Brief:** Create a structured draft using confirmed information only.
+- **Deliverables Checklist:** Organize project requirements into actionable items.
+- **Brief Editing:** Review and edit generated content.
+- **Export Options:** Copy the brief or download it in Markdown or JSON format.
+- **Fallback Analysis:** Use rule-based analysis when Gemini is unavailable.
+- **Local Persistence:** Save briefs and edits in the browser using localStorage.
+
+## 🛠️ Technology Stack
+
+| Component | Technology |
+|---|---|
+| Frontend | Angular (Standalone Components) |
+| Styling | Tailwind CSS |
+| Backend | Node.js, Express.js |
+| AI Integration | Google Gemini |
+| AI SDK | `@google/genai` |
+| Validation | Zod and custom quote validation |
+| Data Storage | Browser localStorage |
+| Version Control | Git and GitHub |
+| Frontend Deployment | Cloudflare Pages |
+| Backend Deployment | Render |
+
+## 🏗️ Architecture
 
 ```text
-Angular frontend
-    -> POST /api/analyse { "text": "..." }
-    -> Gemini analysis (text is sent inside <client_request> tags)
-    -> quote validator: checks evidence and rebuilds the brief/checklist
-    -> JSON response
-
-If Gemini fails or returns invalid output twice:
-    -> rule-based analysis
-    -> the same quote validator
-    -> JSON response with meta.usedAI=false and a fallback warning
+             USER
+               |
+               v
+       Angular Frontend
+               |
+               v
+       Express REST API
+        POST /api/analyse
+               |
+               v
+       Input Validation
+               |
+               v
+        Gemini Analysis
+               |
+               v
+         Quote Validator
+               |
+               v
+      Structured JSON Response
+               |
+               v
+        Angular Results UI
+               |
+       -------------------
+       |        |        |
+       v        v        v
+     Brief   Questions  Checklist
+       |
+       v
+   Browser localStorage
 ```
 
-The API also checks the input length, accepts JSON request bodies up to 20 KB, and limits `/api` requests to 30 per minute. CORS allows the exact origin configured in `FRONTEND_URL`.
+### AI and Fallback Mechanism
 
-## Requirements
+BriefReady uses Google Gemini for AI-powered request analysis.
+
+If Gemini is unavailable or produces invalid output after retries, the application automatically switches to rule-based analysis.
+
+Both analysis paths use the quote validator to ensure that the generated brief and checklist are grounded in the original request.
+
+## ☁️ Deployment
+
+The application is deployed using separate frontend and backend services.
+
+- **Frontend:** Hosted on Cloudflare Pages.
+- **Backend:** Hosted on Render.
+- **API Communication:** The Angular application communicates with the Express backend through REST endpoints.
+- **CORS:** Configured to allow the production frontend origin.
+
+### Production Links
+
+- Frontend: https://briefready-deploy.pages.dev/
+- Backend: https://briefready-backend-my.onrender.com
+- Health endpoint: https://briefready-backend-my.onrender.com/health
+
+## 👥 Team Contributions
+
+| Team Member | Responsibility |
+|---|---|
+| Kadambari Ninawe | Frontend Development |
+| Harshada Dhole | Backend Development |
+| Harshita | Database / Data Management |
+| Tanushree | AI Integration and Deployment |
+
+*The current implementation does not use a database; brief persistence is handled through browser localStorage.*
+
+## 💻 Run Locally
+
+### Requirements
 
 - Node.js 22.12 or newer
 - npm
-- A Gemini API key and a Gemini model ID for AI-powered analysis (optional when using the fallback)
+- Gemini API key (optional for rule-based fallback)
 
-## Setup
+### 1. Clone the repository
 
-Run the server and client in separate terminals. Commands below assume you start in the project root.
+```bash
+git clone https://github.com/kadambarininawe/BriefReady-deploy.git
+cd BriefReady-deploy
+```
 
-### Server
+### 2. Configure the backend
 
 ```powershell
 cd server
@@ -39,9 +159,7 @@ npm install
 Copy-Item .env.example .env
 ```
 
-On macOS/Linux, use `cp .env.example .env` instead of `Copy-Item`.
-
-Edit `server/.env`:
+Configure `server/.env`:
 
 ```dotenv
 PORT=3000
@@ -50,66 +168,86 @@ GEMINI_API_KEY=your-gemini-api-key
 GEMINI_MODEL=your-gemini-model-id
 ```
 
-Use a model ID available to your Gemini API account. Keep the key private and do not commit `.env`. Start the server from the `server/` directory:
+Keep your API key private. Never commit `.env` to GitHub.
 
-```powershell
+Start the backend:
+
+```bash
 npm start
 ```
 
-The server listens on `http://localhost:3000`. Check it at `http://localhost:3000/health`; a healthy server returns `{"ok":true}`.
+Backend runs at `http://localhost:3000`.
 
-### Client
+### 3. Configure the frontend
 
-In another terminal:
+Open another terminal:
 
-```powershell
+```bash
 cd client
 npm install
 npm start
 ```
 
-Open `http://localhost:4200`. The development client uses `http://localhost:3000` as its API base URL (`client/src/environments/environment.ts`). If you change the server port, update that URL and `PORT` to match. `FRONTEND_URL` must match the browser's client origin exactly.
+Open:
 
-## Testing
+`http://localhost:4200`
 
-Run the server tests:
+The frontend communicates with the backend at `http://localhost:3000` during local development.
 
-```powershell
+### 4. Run tests
+
+Backend:
+
+```bash
 cd server
 npm test
 ```
 
-Run the client tests and production build:
+Frontend:
 
-```powershell
+```bash
 cd client
 npm test -- --watch=false
 npm run build
 ```
 
-## Try the rule-based fallback
+## 🔒 Privacy and Security
 
-The fallback is used automatically when Gemini cannot be called or returns invalid output twice.
+- Submitted project request text is not logged or persisted by the backend.
+- The application does not use a database.
+- When Gemini is enabled, request text is sent to Google's Gemini API for analysis.
+- Saved briefs and edits are stored in browser localStorage on the user's device.
+- API requests are validated and rate-limited.
+- CORS restricts requests to the configured frontend origin.
+- API keys and sensitive configuration must be kept in environment variables.
 
-1. Stop the server if it is already running.
-2. In PowerShell, from `server/`, start it with an empty API key:
+## ⚠️ Current Limitations
 
-   ```powershell
-   $env:GEMINI_API_KEY = ''
-   npm start
-   ```
+- Saved briefs are stored locally in the browser and are not synchronized across devices.
+- There is no user authentication or cloud-based project storage.
+- AI analysis depends on Gemini availability and API configuration.
+- Rule-based fallback analysis provides more limited analysis than Gemini.
 
-   The app checks for the key before calling Gemini, so an empty key immediately selects the fallback. `GEMINI_MODEL` can remain configured.
-3. Submit a request in the client, such as `Build a modern website quickly.` The results show **Basic analysis only (AI unavailable).** and `meta.usedAI` is `false`.
+## 🤖 AI Disclosure
 
-To restore AI analysis, stop this server process and start a fresh terminal with a valid `GEMINI_API_KEY` in `server/.env`.
+BriefReady uses Google Gemini through the `@google/genai` SDK for AI-powered project request analysis.
 
-## Privacy
+An AI coding assistant was also used to help develop parts of the codebase. The team is responsible for reviewing and testing the implementation.
 
-BriefReady's server does not log or persist submitted request text, and it has no database. When Gemini analysis is available, the request text is sent to Google's Gemini API for analysis; review Google's terms and privacy practices for that service. Saved briefs, including edits, are stored only in the user's browser's `localStorage` on that device. Clearing browser data removes them.
+---
 
-## AI disclosure
+## 🌱 Future Scope
 
-BriefReady uses **Google Gemini** through `@google/genai`. The model ID is selected at runtime by `GEMINI_MODEL` in `server/.env`; this repository does not pin a single Gemini model ID. The configured value is the model used by a particular installation or demo.
+- User authentication and individual workspaces.
+- Cloud-based brief storage and synchronization.
+- Enhanced requirement analysis and validation.
+- Collaboration and project review workflows.
+- Improved export and reporting capabilities.
 
-An AI coding assistant helped write parts of the project's code. The project team remains responsible for reviewing and testing the implementation.
+---
+
+## ❤️ Built for Better Project Clarity
+
+BriefReady helps teams ask the right questions before writing the first line of code.
+
+**Understand the request. Clarify the scope. Build with confidence.**

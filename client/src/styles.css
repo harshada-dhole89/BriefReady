@@ -292,5 +292,29 @@ select {
 }
 
 #client-request {
-  font-size: 24px !important;
+  font-size: 22px !important;
+}
+/* Compact desktop layout */
+@media (min-width: 1024px) {
+  .br-page {
+    font-size: 14px;
+  }
+}
+
+/* Preserve comfortable mobile sizing */
+@media (max-width: 640px) {
+  body {
+    min-width: 320px;
+  }
+
+  #client-request {
+    font-size: 17px !important;
+  }
+}
+
+/* Proportional desktop interface scaling */
+@media (min-width: 1024px) {
+  body {
+    zoom: 0.5;
+  }
 }
